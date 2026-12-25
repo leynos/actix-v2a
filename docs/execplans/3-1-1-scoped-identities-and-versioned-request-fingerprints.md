@@ -1685,7 +1685,7 @@ These need the owner and cannot be settled by the implementer.
   `adopt_legacy`, `verify`, or `with_retired`; a `FingerprinterSet` lookup for
   profile upgrades (D14); no boolean helper that could hide a profile mismatch;
   unrecognized profiles parse and never match. Obligations: the model now
-  matches production equality, the negative controls were corrected, an control
+  matches production equality, the negative controls were corrected, a control
   that cannot be run here is recorded honestly, and Kani was replaced by a
   decode round-trip property, boundary vectors, a drift contract test, and a
   pull-request proof workflow (D9). Lint expectations for the length prefix are
