@@ -317,7 +317,7 @@ and escalate.
   short code) lets anyone who can read the store confirm guesses offline, and
   equal payloads produce equal hashes across users. A keyed hash removes the
   guessing oracle for a reader without the key; binding identity removes
-  cross-record equality. Hand-written HMAC is rejected: cryptographic
+  cross-record equality. Handwritten HMAC is rejected: cryptographic
   constructions are not reimplemented here. Fallback if `hmac` is refused: ship
   only the unkeyed profile, document that sensitive intents must not be
   fingerprinted with it, and record roadmap 3.1.1's threat-model bullet as only
