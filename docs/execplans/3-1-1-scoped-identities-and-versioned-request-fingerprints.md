@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: DRAFT (design review applied; awaiting user approval)
+Status: APPROVED
 
 Branch: `3-1-1-scoped-identities-and-versioned-request-fingerprints`
 
@@ -255,7 +255,8 @@ repository's first formal proof. If the code limit is approached before
   and initial draft completed.
 - [x] (2026-12-25 03:20Z) Design review by a three-reviewer expert panel
   applied; see "Revision note".
-- [ ] Plan approved by the user.
+- [x] (2026-12-29) Owner approved the plan, HMAC dependency, D1–D6,
+  D14 and Verus under D7. See "Owner decisions" for remaining gates.
 - [ ] `EP-M0` feasibility probes recorded.
 - [ ] `EP-M1` preservation baseline, scoped identity, and canonical encoding.
 - [ ] `EP-M2` encoding proof and model-to-code evidence.
@@ -1646,7 +1647,24 @@ revision and no key identifier.
 
 ## Owner decisions
 
-These need the owner and cannot be settled by the implementer.
+On 29 December 2026 the owner approved items 1–4, including `hmac` 0.13.0. No
+optional `zeroize` dependency is assumed. ADR 0003 remains proposed overall.
+The owner separately confirmed the December release and digest in item 5 and
+approved weekly and encoder or model pull-request checks on GitHub-hosted
+Ubuntu in item 6. Item 7 remains a completion gate.
+
+Follow [Chutoro's local targets][chutoro-targets] and
+[proof workflow][chutoro-ci] for the shared installer and runner. Use the
+Netsuke actions in `EP-M2` with `leynos/rust-prover-tools` at
+`8529fbff81fc4d7f217f694551497abccf64d6b8`. Keep the version and checksum in
+the consuming repository. Use the solver bundled in the verified archive.
+Chutoro's runner placement and its older Verus release are specific to that
+repository.
+
+[chutoro-targets]: https://github.com/leynos/chutoro/blob/a7cb404b5d34185c7770137eddfaf37bb77cd11a/Makefile#L128-L150
+[chutoro-ci]: https://github.com/leynos/chutoro/blob/a7cb404b5d34185c7770137eddfaf37bb77cd11a/.github/workflows/ci.yml#L401-L448
+
+The following list records the original decision requests.
 
 1. Approve this plan, or request changes. Expected result: a reply stating
    approval; the status line then becomes `APPROVED`.
@@ -1668,6 +1686,11 @@ These need the owner and cannot be settled by the implementer.
    and on pull requests that touch the encoder or the model.
 7. Review the threat model text added to the design document in `EP-M5`
    before the roadmap item is ticked.
+
+The downloaded x86 Linux archive for item 5 matched the GitHub release asset
+digest on 29 December 2026. Its SHA-256 is
+`eadaef1792343e7bb8c220d63411d228d898085f5a66bca79e15754cf443b365`. This check
+establishes agreement with the release host only.
 
 ## Revision note
 
