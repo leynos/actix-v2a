@@ -104,6 +104,22 @@ jobs:
         run: >-
           set -o pipefail;
           netsuke --verbose build nixie 2>&1 | tee /tmp/netsuke-nixie-actix-v2a-adopt-netsuke-ci.out
+      - name: Check that the Nixie action rejects malformed Mermaid
+        shell: bash
+        run: |
+          fixture=$(mktemp -d)
+          trap 'rm -rf -- "$fixture"' EXIT
+          cp Netsukefile "$fixture/"
+          cd "$fixture"
+          printf '%s\n' '```mermaid' 'graph TD' 'A --> B' '```' > diagram.md
+          netsuke build nixie
+          sed -i 's/A --> B/A --> B[/' diagram.md
+          if netsuke build nixie > result.log 2>&1; then
+            echo "The Nixie action accepted an unterminated node label" >&2
+            exit 1
+          fi
+          cat result.log
+          grep -Fi 'parse error' result.log
       - name: Install Whitaker Dylint suite
         uses: leynos/shared-actions/.github/actions/install-whitaker@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         with:
