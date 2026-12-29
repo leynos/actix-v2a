@@ -110,7 +110,7 @@ jobs:
           fixture=$(mktemp -d)
           trap 'rm -rf -- "$fixture"' EXIT
           cp Netsukefile "$fixture/"
-          cd "$fixture"
+          cd "$fixture" || exit 1
           printf '%s\n' '```mermaid' 'graph TD' 'A --> B' '```' > diagram.md
           netsuke build nixie
           sed -i 's/A --> B/A --> B[/' diagram.md
