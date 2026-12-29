@@ -651,7 +651,11 @@ language.
 
 ### Testing dependencies
 
-Test-only dependencies live under `[dev-dependencies]` in `Cargo.toml`.
+Test-only dependencies live under `[dev-dependencies]` in `Cargo.toml`. The
+HTTP and SSE adapters use `actix-web` without default features. Tests enable
+`macros` for `#[actix_web::test]`. Applications that need cookies must enable
+them directly.
+
 Approved testing libraries are:
 
 - `rstest` for fixtures and named parameterized examples.

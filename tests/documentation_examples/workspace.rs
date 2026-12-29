@@ -182,7 +182,9 @@ fn manifest() -> String {
             "\n",
             "[dependencies]\n",
             "actix_v2a = {{ path = \"{}\" }}\n",
-            "actix-web = \"4\"\n",
+            // The offline examples must use only features fetched by the root lock.
+            "actix-web = {{ version = \"4\", default-features = false, ",
+            "features = [\"macros\"] }}\n",
             "serde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
             "url = \"2.5.7\"\n",
             "utoipa = {{ version = \"6\", features = [\"macros\"] }}\n",
