@@ -57,7 +57,9 @@ without pulling event-store, routing, or authorization logic into this crate.
 Harden the reusable `actix-v2a` pagination module with expanded documentation,
 BDD and handler-level test coverage, and observability instrumentation.
 
-- [x] 2.1. Port Wildside pagination documentation hardening.
+### 2.1. Document and verify pagination behaviour
+
+- [x] 2.1.1. Port Wildside pagination documentation hardening.
   See
   [`docs/execplans/portwildsidepagination.md`](execplans/portwildsidepagination.md).
   - Documented cursor key ordering invariants and limit normalization semantics
