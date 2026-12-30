@@ -1,7 +1,7 @@
 //! Shared API error envelope types.
 //!
 //! The error payload in this module is transport-agnostic. Actix-specific
-//! responder behaviour lives in [`crate::http::error`], which serializes this
+//! responder behaviour lives in `crate::http::error`, which serializes this
 //! type into HTTP responses and maps error codes to status codes.
 
 use serde::{Deserialize, Serialize};

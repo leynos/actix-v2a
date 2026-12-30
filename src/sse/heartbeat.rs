@@ -163,3 +163,25 @@ mod tests {
         assert_eq!(first_frame, second_frame);
     }
 }
+
+#[cfg(kani)]
+mod proofs {
+    //! Check the public policy at every millisecond value in a u32.
+
+    use super::{Duration, HeartbeatPolicy, HeartbeatPolicyError};
+
+    #[kani::proof]
+    fn heartbeat_preserves_nonzero_interval() {
+        let millis: u32 = kani::any();
+        let interval = Duration::from_millis(u64::from(millis));
+        match HeartbeatPolicy::new(interval) {
+            Ok(policy) => {
+                assert!(millis > 0, "accepted intervals must be positive");
+                assert_eq!(policy.interval(), interval, "preserve the supplied duration");
+            }
+            Err(HeartbeatPolicyError::ZeroInterval) => {
+                assert_eq!(millis, 0, "reject only zero");
+            }
+        }
+    }
+}

@@ -4,12 +4,14 @@
 //! idempotency store and consistent HTTP request handling without importing
 //! application-specific repositories or service logic.
 
+#[cfg(feature = "actix")]
 mod http;
 mod key;
 mod mutation_type;
 mod payload;
 mod record;
 
+#[cfg(feature = "actix")]
 pub use http::{
     IDEMPOTENCY_CONFLICT_MESSAGE,
     IDEMPOTENCY_KEY_HEADER,

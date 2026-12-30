@@ -29,6 +29,34 @@ for contributors working on the `actix-v2a` crate. For repository-wide
 orientation, start with [documentation contents](contents.md) and
 [repository layout](repository-layout.md).
 
+## Checking the framework boundary
+
+The `actix` and `openapi` features gate adapters and their public exports.
+Keep shared values and codecs available in a minimal build. Before adding
+a dependency to the core, inspect the normal graph separately from the
+development graph. The Actix integration tests need the development
+dependency for test macros. Gate consumer contract vectors behind the
+`test-support` feature. This feature selects neither transport adapter.
+Use it in development dependencies only.
+
+```sh
+cargo tree --locked --no-default-features -e normal
+cargo tree --locked --no-default-features -e normal,dev
+cargo test --locked --no-default-features --doc
+cargo test --locked --all-features --doc
+cargo test --locked --no-default-features --lib --test core_contract
+cargo test --locked --all-features --lib --test core_contract
+prover-tools kani check-version --repo-root .
+cargo kani --no-default-features --harness heartbeat_preserves_nonzero_interval
+```
+
+The first graph must exclude Actix Web and `utoipa`. Enable each feature
+separately as a control and check that only its own dependency appears.
+The same page contract tests run in both configurations. The Kani harness
+checks the production heartbeat constructor and accessor for every unsigned
+32-bit millisecond input. It covers neither timer scheduling nor network
+delivery. The harness has no loops or unwind assumptions.
+
 ## Coverage publication
 
 Coverage has two workflows, and the split is a contract (concordat's CV-005,
