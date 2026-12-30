@@ -38,6 +38,7 @@ const EXPECTED_EXAMPLES: &[(&str, &str)] = &[
     ("guide-operator-log-command", "sh"),
     ("guide-operator-log-output", "plaintext"),
     ("guide-pagination-query-params", "rust"),
+    ("guide-probe-responder", "rust"),
     ("guide-render-comment-frame", "rust"),
     ("guide-render-event-frame", "rust"),
     ("guide-render-heartbeat-frame", "rust"),

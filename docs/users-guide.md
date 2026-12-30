@@ -110,6 +110,44 @@ HTTP adapters should map caller-controlled pagination failures to
 cursor key type. Map that failure to `ErrorCode::InternalError` and log the
 underlying serialization error for investigation.
 
+## Liveness and readiness probes
+
+The `probes` module projects one observed state at a time. Applications keep
+their dependency checks and route registration local. `ProbeKind::Liveness`
+passes for healthy or degraded observations. `ProbeKind::Readiness` passes only
+for healthy observations. Both kinds fail for unhealthy observations.
+
+| Probe kind | Observed state | Outcome | HTTP status | Plain-text body | Named JSON check  |
+| ---------- | -------------- | ------- | ----------: | --------------- | ----------------- |
+| Liveness   | Healthy        | Pass    | 200         | `ok`            | `liveness: pass`  |
+| Liveness   | Degraded       | Pass    | 200         | `ok`            | `liveness: pass`  |
+| Liveness   | Unhealthy      | Fail    | 503         | `unavailable`   | `liveness: fail`  |
+| Readiness  | Healthy        | Pass    | 200         | `ok`            | `readiness: pass` |
+| Readiness  | Degraded       | Fail    | 503         | `unavailable`   | `readiness: fail` |
+| Readiness  | Unhealthy      | Fail    | 503         | `unavailable`   | `readiness: fail` |
+
+With the default `actix` feature, use either existing representation:
+
+<!-- tested-example: guide-probe-responder -->
+```rust
+use actix_v2a::probes::{ProbeKind, ProbeState, project};
+use actix_v2a::probes::actix::{named_json_response, plain_text_response};
+
+let liveness = project(ProbeKind::Liveness, ProbeState::Healthy);
+let readiness = project(ProbeKind::Readiness, ProbeState::Degraded);
+let live_response = plain_text_response(liveness);
+let ready_response = named_json_response(readiness);
+```
+
+The plain-text responder preserves Corbusier's `ok` and `unavailable`
+responses. The named JSON responder preserves Wildside's top-level `status` and
+one named check. Both add `Cache-Control: no-store`; this header is an
+intentional addition to Corbusier's previous plain-text response.
+
+Consumer compatibility tests can enable `test-support` to access
+`probes::test_support::compatibility_fixtures`. The feature exposes the six
+input, outcome, status, and body rows without enabling an Actix adapter.
+
 ### OpenAPI notes
 
 Pagination query parameters are endpoint-local API details. Document them on

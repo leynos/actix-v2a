@@ -34,6 +34,7 @@ pub mod idempotency;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 pub mod pagination;
+pub mod probes;
 pub mod sse;
 
 pub use error::{Error, ErrorCode, ErrorValidationError, TRACE_ID_HEADER};

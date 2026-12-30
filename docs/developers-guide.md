@@ -409,6 +409,26 @@ an `ErrorCode::InvalidRequest` error with a descriptive message:
 These messages are suitable for client-facing error responses and follow the
 same pattern as `map_idempotency_key_error`.
 
+## Shared health probe projection
+
+`probes::project` owns the liveness and readiness truth table for one
+observation. It does not own dependency checks, probe state, lifecycle,
+singletons, polling, or route registration. Consumers pass their independently
+observed state to the projection at their existing endpoints.
+
+`probes::actix` is gated by the `actix` feature and renders both the
+Corbusier-compatible plain-text body and the Wildside-compatible named JSON
+body. Both responses use status 200 for pass and 503 for fail and apply
+`Cache-Control: no-store`. This header is a deliberate compatibility addition
+for Corbusier.
+
+`probes::test_support` is gated by the `test-support` feature and publishes a
+six-row compatibility corpus without depending on Actix. Consumers should
+exercise their actual routes against these rows. The production projection is
+also the input to the Kani harness, which checks that readiness pass implies
+liveness pass for the same observation and that only degraded state separates
+the results.
+
 ## Build tooling
 
 Netsuke is the repository build driver. It compiles the root `Netsukefile` into
