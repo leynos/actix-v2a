@@ -6,6 +6,7 @@
 //! headers. These helpers ensure wire safety without imposing opinions on
 //! identifier generation strategies or event store persistence models.
 
+#[cfg(feature = "actix")]
 pub mod actix_adapter;
 pub mod cache_control;
 pub mod event_id;
@@ -15,6 +16,7 @@ pub mod heartbeat;
 pub mod replay_cursor;
 pub mod stream_reset;
 
+#[cfg(feature = "actix")]
 pub use actix_adapter::{apply_actix_event_stream_cache_control, extract_actix_replay_cursor};
 pub use cache_control::{
     CACHE_CONTROL_HEADER,

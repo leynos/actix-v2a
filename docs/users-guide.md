@@ -3,6 +3,19 @@
 This guide provides usage documentation for the `actix-v2a` crate's public API.
 It assumes familiarity with Rust, Actix Web, and HTTP fundamentals.
 
+## Selecting dependencies
+
+Default builds retain the Actix Web integrations and OpenAPI schemas. A
+domain crate or background worker can use the same public pagination, error,
+idempotency and event types with `default-features = false` on its
+`actix_v2a` dependency. Add `features = ["actix"]` for header extraction,
+response conversion and event stream adapters, or `features = ["openapi"]`
+for the schema types. Use both defaults for the HTTP examples below.
+
+Cargo combines features requested by callers of the same version. A worker
+that must remain framework-free needs a separate build from a service that
+enables the adapters. Services select their own session and cookie features.
+
 ## Cursor pagination helpers
 
 The `pagination` module provides shared cursor, query parameter, response
