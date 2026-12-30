@@ -57,6 +57,32 @@ checks the production heartbeat constructor and accessor for every unsigned
 32-bit millisecond input. It covers neither timer scheduling nor network
 delivery. The harness has no loops or unwind assumptions.
 
+## Shared ASCII identifier contracts
+
+`ascii_identifier` owns three narrow validation profiles. The canonical slug
+profile retains Wildside's exact lowercase ASCII check and permits any hyphen
+placement. The tenant profile retains Corbusier's 63-byte limit and rejects
+boundary or repeated hyphens. The underscore-name profile retains the 100-byte
+backend and MCP server limit.
+
+`normalize_identifier` is separate from validation. Corbusier calls it before
+the tenant and name validators, then maps typed validation reasons to its
+existing domain errors. Wildside uses the canonical slug validator directly.
+The shared module does not construct domain values or define user-facing
+messages.
+
+Consumer adapter tests can enable the `test-support` feature as a development
+dependency and use `test_support::ASCII_IDENTIFIER_VECTORS`. The cases retain
+the original input, normalized output and expected result for each profile.
+Consumers keep their own error and value types around this corpus.
+
+`proofs/identifiers.rs` proves the alphabet scan over arbitrary finite byte
+sequences in an independent Verus model. It does not verify the ordinary Rust
+function body. The Kani harness checks the production byte predicates and
+profile failure order for strings up to 101 bytes, while the property tests
+compare production validators with independent specifications. Those checks
+link the model to production without claiming an unbounded production proof.
+
 ## Coverage publication
 
 Coverage has two workflows, and the split is a contract (concordat's CV-005,
