@@ -725,6 +725,33 @@ or split behavioural test suites to a dedicated `tests/` subdirectory.
 
 ## Testing conventions
 
+### Listen address boundary
+
+`src/listen.rs` owns shared IP literal parsing, default selection, and socket
+address construction. Applications own `ortho_config` source precedence,
+configuration names, and startup diagnostics. They preserve parse results
+when they call `resolve_listen_address` so invalid explicit values remain
+errors. The shared crate does not read process environment variables or add a
+configuration dependency.
+
+The optional `test-support` feature exposes the dependency-free compatibility
+vectors under `actix_v2a::listen::test_support`. Consumers use those vectors
+through their own configuration and binding adapters.
+
+The production Kani harnesses in `src/listen.rs` check these finite cases:
+
+| Harness | Bound | Proves |
+| --- | --- | --- |
+| `missing_settings_select_shared_defaults` | Absent | Uses `0.0.0.0:8080`. |
+| `every_valid_port_is_preserved` | All `u16` values | Preserves supplied port. |
+| `invalid_host_cannot_select_the_default` | One invalid literal | Keeps the host error. |
+| `invalid_port_cannot_select_the_default` | `65536` | Keeps the port error. |
+
+These proofs cover the resolver's input decision. They do not prove parser
+behavior for all strings, configuration source precedence, application key
+selection, or operating-system binding. The compatibility vectors and
+consumer adapter tests cover those boundaries.
+
 ### Unit tests
 
 Use `rstest` for parameterized test cases where multiple inputs share the same
