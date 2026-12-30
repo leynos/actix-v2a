@@ -96,6 +96,30 @@ prove that a downstream database index or query predicate is correct. Consumers
 should cover those ordering invariants in their own repository or integration
 tests.
 
+Cursor tokens use base64url JSON. New tokens are emitted without padding, and
+both padded and unpadded input are accepted. A cursor without a `dir` field
+defaults to `Next`. Explicit `null` or an unsupported direction is reported as
+`CursorError::UnsupportedDirection`. Encoded and decoded tokens are limited to
+8 KiB. If a server key would produce a larger token, `Cursor::encode` returns
+`CursorError::TokenTooLong`; consumer code should treat that as an internal
+failure. Tokens received from clients that exceed the limit are invalid
+requests.
+
+### Consumer compatibility fixtures
+
+Enable the `test-support` feature in a consumer's development dependency to
+reuse the versioned pagination corpus:
+
+Set `features = ["test-support"]` on the existing `actix-v2a` development
+dependency. Consumers that do not use the adapter modules can also disable the
+default features.
+
+`pagination::test_support` exposes cursor, page-limit, and link fixtures under
+`COMPATIBILITY_FIXTURE_VERSION`. Use them to check a downstream adapter against
+the same legacy token inputs, error categories, limit boundaries, query-pair
+preservation, and link replacement rules. Keep endpoint-specific cursor keys,
+database ordering, and persistence checks in the consumer.
+
 ### Pagination error mapping
 
 HTTP adapters should map caller-controlled pagination failures to
@@ -103,12 +127,15 @@ HTTP adapters should map caller-controlled pagination failures to
 
 - `CursorError::InvalidBase64`
 - `CursorError::Deserialize`
+- `CursorError::UnsupportedDirection`
 - `CursorError::TokenTooLong`
 - `PageParamsError::InvalidLimit`
 
 `CursorError::Serialize` indicates that the server could not encode its own
 cursor key type. Map that failure to `ErrorCode::InternalError` and log the
 underlying serialization error for investigation.
+An oversized server-generated cursor also maps to `InternalError`, while an
+oversized cursor supplied by the client maps to `InvalidRequest`.
 
 ### OpenAPI notes
 
@@ -138,6 +165,15 @@ Endpoint response schemata should describe the concrete item type carried in
 The `value` parameter of `Cursor::decode` has been renamed to `token` to better
 reflect its role as an opaque cursor token. Call sites are unaffected; no
 source changes are required.
+
+### Cursor direction diagnostics and token size
+
+`CursorError::UnsupportedDirection` distinguishes an explicit `null`, unknown
+string, or non-string direction from a cursor whose key shape cannot be decoded.
+Code that exhaustively matches `CursorError` must add this variant.
+`Cursor::encode` now rejects a generated token over 8 KiB. Earlier versions
+could emit a token that `Cursor::decode` would reject, so callers should handle
+`CursorError::TokenTooLong` from both entry points.
 
 ## Server-Sent Events (SSE) helpers
 

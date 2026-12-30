@@ -9,9 +9,9 @@ use base64::{
     Engine as _,
     engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
 };
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Deserialize, Deserializer, Serialize, de::DeserializeOwned};
 use thiserror::Error;
-use tracing::instrument;
+use tracing::{debug, instrument};
 
 const MAX_CURSOR_TOKEN_LEN: usize = 8 * 1024;
 
@@ -75,6 +75,43 @@ pub struct Cursor<Key> {
     dir: Direction,
 }
 
+#[derive(Debug, Deserialize)]
+struct CursorWire<Key> {
+    key: Key,
+    #[serde(default, deserialize_with = "deserialize_wire_direction")]
+    dir: WireDirection,
+}
+
+/// Distinguish an omitted direction from explicit `null` and other values.
+#[derive(Debug, Default)]
+enum WireDirection {
+    #[default]
+    Absent,
+    Null,
+    Present(serde_json::Value),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DirectionTag {
+    Absent,
+    Null,
+    Next,
+    Prev,
+    Unsupported,
+}
+
+fn deserialize_wire_direction<'de, D>(deserializer: D) -> Result<WireDirection, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(if value.is_null() {
+        WireDirection::Null
+    } else {
+        WireDirection::Present(value)
+    })
+}
+
 /// Errors raised while encoding or decoding opaque cursors.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum CursorError {
@@ -90,10 +127,10 @@ pub enum CursorError {
         /// Human-readable base64 decoding failure details.
         message: String,
     },
-    /// The encoded token exceeded the accepted input size.
+    /// The encoded or decoded token exceeded the shared size limit.
     #[error("cursor token exceeds maximum length of {max_len} bytes")]
     TokenTooLong {
-        /// The maximum accepted cursor token length in bytes.
+        /// The maximum permitted encoded-token length in bytes.
         max_len: usize,
     },
     /// The decoded JSON payload did not match the expected key shape.
@@ -101,6 +138,12 @@ pub enum CursorError {
     Deserialize {
         /// Human-readable deserialization failure details.
         message: String,
+    },
+    /// The decoded JSON payload used a direction this crate cannot navigate.
+    #[error("cursor direction is unsupported: {direction}")]
+    UnsupportedDirection {
+        /// Direction value found in the cursor payload.
+        direction: String,
     },
 }
 
@@ -173,11 +216,12 @@ where
     /// # Errors
     ///
     /// Returns [`CursorError::Serialize`] when the cursor key cannot be
-    /// serialized into JSON.
+    /// serialized into JSON, or [`CursorError::TokenTooLong`] when its encoded
+    /// token exceeds the shared cursor size limit.
     #[instrument(skip(self))]
     pub fn encode(&self) -> Result<String, CursorError> {
         encode_cursor(self).inspect_err(|error| {
-            tracing::error!(error = %error, "cursor serialization failed");
+            tracing::error!(error = %error, "cursor encoding failed");
         })
     }
 }
@@ -192,8 +236,9 @@ where
     ///
     /// Returns [`CursorError::TokenTooLong`] when `token` exceeds the accepted
     /// input size, [`CursorError::InvalidBase64`] when `token` is not valid
-    /// base64url, and [`CursorError::Deserialize`] when the decoded JSON does
-    /// not match the expected cursor shape.
+    /// base64url, [`CursorError::UnsupportedDirection`] when `dir` is present
+    /// but unsupported, and [`CursorError::Deserialize`] when the decoded JSON
+    /// does not match the expected cursor shape.
     #[instrument(skip(token))]
     pub fn decode(token: &str) -> Result<Self, CursorError> { decode_cursor(token) }
 }
@@ -205,14 +250,20 @@ where
     let payload = serde_json::to_vec(cursor).map_err(|error| CursorError::Serialize {
         message: error.to_string(),
     })?;
-    Ok(URL_SAFE_NO_PAD.encode(payload))
+    let token = URL_SAFE_NO_PAD.encode(payload);
+    if token_exceeds_limit(token.len()) {
+        return Err(CursorError::TokenTooLong {
+            max_len: MAX_CURSOR_TOKEN_LEN,
+        });
+    }
+    Ok(token)
 }
 
 fn decode_cursor<Key>(token: &str) -> Result<Cursor<Key>, CursorError>
 where
     Key: DeserializeOwned,
 {
-    if token.len() > MAX_CURSOR_TOKEN_LEN {
+    if token_exceeds_limit(token.len()) {
         return Err(CursorError::TokenTooLong {
             max_len: MAX_CURSOR_TOKEN_LEN,
         });
@@ -224,110 +275,57 @@ where
         .map_err(|error| CursorError::InvalidBase64 {
             message: error.to_string(),
         })?;
-    serde_json::from_slice(&payload).map_err(|error| CursorError::Deserialize {
-        message: error.to_string(),
+    let wire: CursorWire<Key> =
+        serde_json::from_slice(&payload).map_err(|error| CursorError::Deserialize {
+            message: error.to_string(),
+        })?;
+    Ok(Cursor {
+        key: wire.key,
+        dir: decode_direction(wire.dir)?,
     })
 }
 
-#[cfg(test)]
-mod tests {
-    //! Unit tests for opaque cursor encoding and decoding.
+fn token_exceeds_limit(token_len: usize) -> bool { token_len > MAX_CURSOR_TOKEN_LEN }
 
-    use base64::Engine as _;
-    use rstest::{fixture, rstest};
-    use serde::{Deserialize, Serialize, Serializer};
-
-    use super::{Cursor, CursorError, Direction, MAX_CURSOR_TOKEN_LEN};
-
-    #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-    struct FixtureKey {
-        created_at: String,
-        id: String,
-    }
-
-    struct FailingKey;
-
-    impl Serialize for FailingKey {
-        fn serialize<S>(&self, _serializer: S) -> Result<S::Ok, S::Error>
-        where
-            S: Serializer,
-        {
-            Err(serde::ser::Error::custom("fixture serialization failed"))
-        }
-    }
-
-    #[fixture]
-    fn fixture_key() -> FixtureKey {
-        FixtureKey {
-            created_at: "2026-03-22T10:30:00Z".to_owned(),
-            id: "8b116c56-0a58-4c55-b7d7-06ee6bbddb8c".to_owned(),
-        }
-    }
-
-    const _CONST_CURSOR: Cursor<&str> = Cursor::new("compile-time-test");
-    const _CONST_DIRECTIONAL_CURSOR: Cursor<&str> =
-        Cursor::with_direction("compile-time-test", Direction::Prev);
-
-    fn encode_without_padding(cursor: &Cursor<FixtureKey>) -> Result<String, CursorError> {
-        cursor.encode()
-    }
-
-    fn encode_with_padding(cursor: &Cursor<FixtureKey>) -> Result<String, CursorError> {
-        let payload = serde_json::to_vec(cursor).map_err(|error| CursorError::Serialize {
-            message: error.to_string(),
-        })?;
-        Ok(base64::engine::general_purpose::URL_SAFE.encode(payload))
-    }
-
-    #[rstest]
-    #[case::unpadded(encode_without_padding)]
-    #[case::padded(encode_with_padding)]
-    fn cursor_decodes_successfully(
-        fixture_key: FixtureKey,
-        #[case] encode: for<'a> fn(&'a Cursor<FixtureKey>) -> Result<String, CursorError>,
-    ) {
-        let cursor = Cursor::new(fixture_key);
-        let encoded = encode(&cursor).expect("cursor encoding should succeed");
-
-        let decoded =
-            Cursor::<FixtureKey>::decode(&encoded).expect("cursor decoding should succeed");
-
-        assert_eq!(decoded, cursor);
-    }
-
-    #[test]
-    fn cursor_encode_reports_serialization_failure() {
-        let cursor = Cursor::new(FailingKey);
-
-        let result = cursor.encode();
-
-        assert_eq!(
-            result,
-            Err(CursorError::Serialize {
-                message: "fixture serialization failed".to_owned(),
-            })
-        );
-    }
-
-    #[rstest]
-    #[case("!!!")]
-    fn invalid_base64_cursor_fails_decode(#[case] raw_input: &str) {
-        let result = Cursor::<FixtureKey>::decode(raw_input);
-
-        assert!(matches!(result, Err(CursorError::InvalidBase64 { .. })));
-    }
-
-    #[test]
-    fn oversized_cursor_fails_decode_before_base64_decoding() {
-        let oversized = "a".repeat(MAX_CURSOR_TOKEN_LEN + 1);
-
-        let result = Cursor::<FixtureKey>::decode(&oversized);
-
-        assert_eq!(
-            result,
-            Err(CursorError::TokenTooLong {
-                max_len: MAX_CURSOR_TOKEN_LEN,
-            })
-        );
+fn direction_tag(direction: &WireDirection) -> DirectionTag {
+    match direction {
+        WireDirection::Absent => DirectionTag::Absent,
+        WireDirection::Null => DirectionTag::Null,
+        WireDirection::Present(value) => match value.as_str() {
+            Some("Next") => DirectionTag::Next,
+            Some("Prev") => DirectionTag::Prev,
+            Some(_) | None => DirectionTag::Unsupported,
+        },
     }
 }
+
+fn direction_for_tag(tag: DirectionTag) -> Option<Direction> {
+    match tag {
+        DirectionTag::Absent | DirectionTag::Next => Some(Direction::Next),
+        DirectionTag::Prev => Some(Direction::Prev),
+        DirectionTag::Null | DirectionTag::Unsupported => None,
+    }
+}
+
+fn decode_direction(direction: WireDirection) -> Result<Direction, CursorError> {
+    let tag = direction_tag(&direction);
+    if let Some(decoded) = direction_for_tag(tag) {
+        return Ok(decoded);
+    }
+
+    let label = match direction {
+        WireDirection::Null => "null".to_owned(),
+        WireDirection::Present(value) => value
+            .as_str()
+            .map_or_else(|| value.to_string(), str::to_owned),
+        WireDirection::Absent => "missing".to_owned(),
+    };
+    debug!(direction_kind = ?tag, "cursor direction validation failed");
+    Err(CursorError::UnsupportedDirection { direction: label })
+}
+
+#[cfg(kani)]
+mod proof;
+
+#[cfg(test)]
+mod tests;

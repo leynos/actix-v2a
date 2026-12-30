@@ -96,6 +96,9 @@ fn normalize_limit(limit: Option<usize>) -> Result<usize, PageParamsError> {
     }
 }
 
+#[cfg(kani)]
+mod proof;
+
 #[cfg(test)]
 mod tests {
     //! Unit tests for page parameter normalization.
