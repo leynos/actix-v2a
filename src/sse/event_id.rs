@@ -314,3 +314,6 @@ mod tests {
         assert_eq!(result, Err(EventIdValidationError::ForbiddenCharacter));
     }
 }
+
+#[cfg(kani)]
+mod proofs;

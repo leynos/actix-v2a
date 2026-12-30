@@ -212,6 +212,7 @@ src/sse/
   heartbeat.rs         # Heartbeat interval policy and canonical heartbeat frame
   replay_cursor.rs     # ReplayCursor type and Last-Event-ID header extraction
   stream_reset.rs      # Standard replay-unavailable control event helper
+  test_support.rs      # Opt-in versioned wire fixtures for consumers
 ```
 
 ### Validation strategy
@@ -773,6 +774,12 @@ Current SSE examples are:
   filter out invalid-UTF-8 inputs before calling `EventId::try_from(String)`.
 - `sse::cache_control::tests::apply_event_stream_cache_control_is_idempotent_over_arbitrary_headers`,
   which checks cache-control canonicalization over generated header vectors.
+- `sse::frame::properties`, which compares event and comment fields against
+  standard newline replacement, including CRLF pairs, NULL, blank lines, and
+  trailing breaks. Its allocation examples verify that LF-only input remains
+  borrowed while CR conversion returns an owned normalized string.
+- `sse::frame::proofs` and `sse::event_id::proofs`, which check bounded line
+  normalization, field counts, and identifier validation with Kani.
 
 ### Behavioural tests
 
@@ -783,6 +790,16 @@ for downstream-style scenarios that compose the public crate-root re-exports.
 Keep this split: add precise validation permutations beside the helper being
 tested, and add behavioural scenarios only when they prove the published wire
 contract more clearly than a direct assertion test.
+
+Consumers that need shared compatibility examples can enable the opt-in
+`test-support` feature and import `actix_v2a::sse::test_support::v1`. The
+versioned corpus provides valid and invalid identifiers, event and comment
+frames, replay-cursor inputs, and the canonical heartbeat, cache policy, and
+`stream_reset` frames. It does not enable the Actix adapter. The
+`tests/sse_wire_corpus_consumer.rs` integration test compiles as an external
+crate and checks the public surface, including Actix header conversion when the
+`actix` feature is enabled. Consumers keep replay storage and stream delivery
+in their own application.
 
 ### Test organization
 

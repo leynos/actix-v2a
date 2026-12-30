@@ -308,3 +308,9 @@ mod tests {
         assert_eq!(error, SseFrameError::InvalidComment);
     }
 }
+
+#[cfg(test)]
+mod properties;
+
+#[cfg(kani)]
+mod proofs;

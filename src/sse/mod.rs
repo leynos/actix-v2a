@@ -15,6 +15,8 @@ pub mod header;
 pub mod heartbeat;
 pub mod replay_cursor;
 pub mod stream_reset;
+#[cfg(feature = "test-support")]
+pub mod test_support;
 
 #[cfg(feature = "actix")]
 pub use actix_adapter::{apply_actix_event_stream_cache_control, extract_actix_replay_cursor};
