@@ -65,18 +65,23 @@
 //! |---------------------|-----------------|-------------|------------------------------|
 //! | [`CursorError`]     | `InvalidBase64` | 400         | [`crate::ErrorCode::InvalidRequest`] |
 //! | [`CursorError`]     | `Deserialize`   | 400         | [`crate::ErrorCode::InvalidRequest`] |
-//! | [`CursorError`]     | `TokenTooLong`  | 400         | [`crate::ErrorCode::InvalidRequest`] |
+//! | [`CursorError`]     | `UnsupportedDirection` | 400 | [`crate::ErrorCode::InvalidRequest`] |
+//! | [`CursorError`]     | `TokenTooLong` during decode | 400 | [`crate::ErrorCode::InvalidRequest`] |
+//! | [`CursorError`]     | `TokenTooLong` during encode | 500 | [`crate::ErrorCode::InternalError`] |
 //! | [`CursorError`]     | `Serialize`     | 500         | [`crate::ErrorCode::InternalError`]  |
 //! | [`PageParamsError`] | `InvalidLimit`  | 400         | [`crate::ErrorCode::InvalidRequest`] |
 //!
-//! `CursorError::Serialize` is a server-side failure because the endpoint's own
-//! key type could not be encoded. It should be logged and investigated rather
-//! than reported as a malformed client cursor.
+//! `CursorError::Serialize` and an oversized token returned from
+//! [`Cursor::encode`] are server-side failures because the endpoint's own key
+//! type could not be encoded within the shared 8 KiB token limit. They should
+//! be logged and investigated rather than reported as malformed client input.
+//! An oversized input returned from [`Cursor::decode`] is caller-controlled and
+//! should map to `InvalidRequest`.
 //!
 //! For observability, [`Cursor::encode`] and [`Cursor::decode`] are
 //! instrumented with `tracing` spans. The public [`Cursor::encode`] method also
-//! emits a `tracing::error!` event before returning `CursorError::Serialize`,
-//! so callers do not need to re-log that failure. Other [`CursorError`] variants and
+//! emits a `tracing::error!` event before returning an encoding failure, so
+//! callers do not need to re-log that failure. Decode failures and
 //! [`PageParamsError`] variants are caller-controlled input failures; the
 //! library does not emit error events for them.
 //!
@@ -126,6 +131,9 @@
 mod cursor;
 mod envelope;
 mod params;
+
+#[cfg(feature = "test-support")]
+pub mod test_support;
 
 pub use cursor::{Cursor, CursorError, Direction};
 pub use envelope::{Paginated, PaginationLinks};

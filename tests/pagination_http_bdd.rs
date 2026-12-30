@@ -144,11 +144,11 @@ async fn paginated_items(request: HttpRequest) -> Result<impl Responder, Error> 
     if should_force_serialize_failure(request.query_string()) {
         Cursor::new(FailingKey)
             .encode()
-            .map_err(|error| map_cursor_error(&error))?;
+            .map_err(|error| map_cursor_error(&error, true))?;
     }
 
     if let Some(cursor) = params.cursor() {
-        Cursor::<FixtureKey>::decode(cursor).map_err(|error| map_cursor_error(&error))?;
+        Cursor::<FixtureKey>::decode(cursor).map_err(|error| map_cursor_error(&error, false))?;
     }
 
     let request_url = absolute_request_url(&request)?;
@@ -156,11 +156,15 @@ async fn paginated_items(request: HttpRequest) -> Result<impl Responder, Error> 
     Ok(HttpResponse::Ok().json(Paginated::new(fixture_items(), params.limit(), links)))
 }
 
-fn map_cursor_error(error: &CursorError) -> Error {
+fn map_cursor_error(error: &CursorError, is_server_encoding: bool) -> Error {
     match error {
         CursorError::Serialize { .. } => Error::internal_static("cursor serialization failed"),
+        CursorError::TokenTooLong { .. } if is_server_encoding => {
+            Error::internal_static("cursor token exceeds the shared size limit")
+        }
         CursorError::InvalidBase64 { .. }
         | CursorError::Deserialize { .. }
+        | CursorError::UnsupportedDirection { .. }
         | CursorError::TokenTooLong { .. } => {
             Error::invalid_request_static("invalid pagination cursor")
         }
