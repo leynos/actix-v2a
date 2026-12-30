@@ -16,6 +16,50 @@ Cargo combines features requested by callers of the same version. A worker
 that must remain framework-free needs a separate build from a service that
 enables the adapters. Services select their own session and cookie features.
 
+## Listen address assembly
+
+Applications keep configuration source precedence and setting names at their
+composition roots. After `ortho_config` has selected the values, pass host and
+port parse outcomes to the shared resolver:
+
+```rust
+let address = resolve_listen_address(
+    host.as_deref().map(parse_listen_ip),
+    port.as_deref().map(str::parse::<u16>),
+)?;
+```
+
+This keeps `ortho_config` out of the shared crate. A missing host resolves to
+`0.0.0.0`, and a missing port resolves to `8080`. Port zero is valid. Invalid
+or blank values return `ListenAddressError` before the caller binds. The
+error distinguishes an invalid host from an invalid port. At the composition
+root, include the application setting name in the startup diagnostic, such as
+`HOST` or `PORT`; the shared crate does not own those names.
+
+`parse_listen_ip` accepts IPv4 and bare IPv6 literals, and accepts brackets
+around IPv6 when the port is a separate setting. It does not resolve host
+names or accept a host value that already includes a port. Brackets preserve
+the existing Wildside `HOST=[::1]` form while bare `::1` is available for
+separate host and port fields.
+
+Before adopting this behavior, inspect deployment overrides:
+
+| Application | Deployment check |
+| --- | --- |
+| Wildside | Check `HOST` is absent or an IP literal and `PORT` is absent or an integer from 0 to 65535. |
+| Corbusier | Check `CORBUSIER_PORT` is absent or an integer from 0 to 65535; its host remains `0.0.0.0`. |
+
+Remove blank or malformed overrides to select defaults, or replace them with
+valid values. When consumers adopt this resolver, invalid explicit values
+stop startup instead of silently selecting defaults. Their diagnostics should
+identify the affected setting and whether it is a host or port error.
+
+Downstream compatibility tests can use
+`actix_v2a::listen::test_support::LISTEN_ADDRESS_VECTORS` with the
+`test-support` feature. The corpus contains defaults, IPv4, both IPv6 forms,
+port zero, blanks, host names, host values that include a port, and an
+out-of-range port. It has no application or adapter dependency.
+
 ## Cursor pagination helpers
 
 The `pagination` module provides shared cursor, query parameter, response
