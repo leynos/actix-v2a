@@ -27,6 +27,7 @@ use actix_v2a::ErrorSchema;
 ```
 "#)]
 
+pub mod ascii_identifier;
 pub mod error;
 #[cfg(feature = "actix")]
 pub mod http;
@@ -35,6 +36,8 @@ pub mod idempotency;
 pub mod openapi;
 pub mod pagination;
 pub mod sse;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_support;
 
 pub use error::{Error, ErrorCode, ErrorValidationError, TRACE_ID_HEADER};
 pub use idempotency::{
