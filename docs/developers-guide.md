@@ -879,3 +879,10 @@ existing feature modules, keep transaction and authorization policy in
 consumers, and publish a downstream-consumable conformance harness. Resolve
 proposed ADR decisions before completing their dependent tasks. Existing
 completed execution plans remain historical records.
+
+## Mutation testing
+
+`.github/workflows/mutation-testing.yml` runs cargo-mutants daily over what
+changed, and over everything when started by hand, through the shared
+`shared-actions` workflow. It is informational: a surviving mutant points at a
+test gap and blocks nothing.
