@@ -1,0 +1,192 @@
+---
+source: tests/idempotency_api_preservation_tests.rs
+assertion_line: 94
+expression: "serde_json::to_string_pretty(&forms)?"
+---
+[
+  "01234567-89ab-4cde-8fab-0123456789ab",
+  "route.create",
+  [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+  ],
+  {
+    "statusCode": 201,
+    "body": {
+      "created": true
+    }
+  },
+  {
+    "key": "01234567-89ab-4cde-8fab-0123456789ab",
+    "mutationType": "route.create",
+    "payloadHash": [
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90,
+      90
+    ],
+    "response": {
+      "statusCode": 201,
+      "body": {
+        "created": true
+      }
+    }
+  },
+  "NotFound",
+  {
+    "MatchingPayload": {
+      "key": "01234567-89ab-4cde-8fab-0123456789ab",
+      "mutationType": "route.create",
+      "payloadHash": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "response": {
+        "statusCode": 201,
+        "body": {
+          "created": true
+        }
+      }
+    }
+  },
+  {
+    "ConflictingPayload": {
+      "key": "01234567-89ab-4cde-8fab-0123456789ab",
+      "mutationType": "route.create",
+      "payloadHash": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "response": {
+        "statusCode": 201,
+        "body": {
+          "created": true
+        }
+      }
+    }
+  },
+  {
+    "replayed": false
+  },
+  {
+    "replayed": true
+  }
+]

@@ -20,7 +20,9 @@ uuid = { version = "1", features = ["serde", "v4"] }
 [dev-dependencies]
 anyhow = "1.0.102"
 cap-std = { version = "4.0.3", features = ["fs_utf8"] }
+googletest = "0.15.0"
 insta = "1.47.2"
+pretty_assertions = "1.4.1"
 proptest = "1.11"
 rstest = "0.29.0"
 rstest-bdd = "0.6.0"
