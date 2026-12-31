@@ -467,6 +467,10 @@ and `ninja` from the host `PATH` before narrowing it, and hand Ninja to Netsuke
 through `NETSUKE_NINJA`. So `cargo test` needs both on `PATH`, and fails rather
 than skips without them.
 
+CI also runs the committed Nixie action with the real renderer in a temporary
+directory. It checks a valid diagram first, then adds an unterminated node
+label and requires both a failed build and a parse diagnostic.
+
 Ninja writes `.ninja_log`, and Netsuke keeps its generated serial-ordering
 state under `.netsuke/`; both are ignored by Git. The manifest does not install
 missing tools or create shims.
