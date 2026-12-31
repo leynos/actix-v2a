@@ -9,6 +9,8 @@ name: Mutation testing
   schedule:
     - cron: "17 1 * * *"  # Daily, 01:17 UTC
   workflow_dispatch:
+  push:  # temporary: registers the workflow so it can be dispatched here
+    branches: [jm5-mutation-caller]
 
 # Default the token to no scopes; each job opts in explicitly.
 permissions: {}
