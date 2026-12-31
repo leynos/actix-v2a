@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       id-token: write  # OIDC workflow-source resolution
-    uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@62a957a438b6de45c1b7dc797b9289043b7b5daa
+    uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@02149716f12f99081bd019c7b2847f43e6b9aba1
     with:
       paths: "src/"
       extra-args: "--all-features"
