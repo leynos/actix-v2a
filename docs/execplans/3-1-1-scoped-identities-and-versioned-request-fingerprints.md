@@ -257,7 +257,7 @@ repository's first formal proof. If the code limit is approached before
   applied; see "Revision note".
 - [x] (2026-12-29) Owner approved the plan, HMAC dependency, D1–D6,
   D14 and Verus under D7. See "Owner decisions" for remaining gates.
-- [ ] `EP-M0` feasibility probes recorded.
+- [x] (2026-12-29) `EP-M0` feasibility probes recorded. Proceed to `EP-M1`.
 - [ ] `EP-M1` preservation baseline, scoped identity, and canonical encoding.
 - [ ] `EP-M2` encoding proof and model-to-code evidence.
 - [ ] `EP-M3` fingerprint profiles, comparison, and unkeyed fingerprints.
@@ -343,7 +343,7 @@ repository's first formal proof. If the code limit is approached before
   would be two identities), and multi-segment target paths and distinct
   `collection` and `resource` constructors (no consumer needs them, and they
   can be added later without changing existing bytes). Date/Author: 2026-12-25,
-  planning agent; pending owner acceptance.
+  planning agent; accepted on 2026-12-29.
 - D2. Decision: identity has one canonical byte encoding, version 1, built from
   tagged, length-prefixed fields in a fixed order. `OperationIdentityDigest` is
   the encoding version followed by the SHA-256 digest of those bytes, 33 bytes
@@ -356,7 +356,7 @@ repository's first formal proof. If the code limit is approached before
   the version in the stored digest means a future version 2 cannot silently
   miss version 1 rows. Rejected: JSON or CBOR encoding of a struct, which
   brings a serializer's canonical-form rules into the trusted base.
-  Date/Author: 2026-12-25, planning agent; pending owner acceptance.
+  Date/Author: 2026-12-25, planning agent; accepted on 2026-12-29.
 - D3. Decision: a request fingerprint is a pair of profile and 32-byte digest.
   A profile names the algorithm, the consumer's normalization revision, and,
   for keyed algorithms, a key identifier. Comparing fingerprints with different
@@ -371,7 +371,7 @@ repository's first formal proof. If the code limit is approached before
   profiles parse because a decode failure is commonly mapped to "not found" by
   callers, which would re-run the mutation after a rollback. Key rotation is a
   profile change and reuses the same path. Date/Author: 2026-12-25, planning
-  agent; pending owner acceptance.
+  agent; accepted on 2026-12-29.
 - D4. Decision: version 1 profiles keep the crate's existing JSON
   canonicalization (recursive object-key sort by UTF-8 bytes, compact
   `serde_json` output) and do not adopt RFC 8785 (JSON Canonicalization
@@ -398,7 +398,7 @@ repository's first formal proof. If the code limit is approached before
   only the unkeyed profile, document that sensitive intents must not be
   fingerprinted with it, and record roadmap 3.1.1's threat-model bullet as only
   partly discharged, which requires the owner's explicit acceptance.
-  Date/Author: 2026-12-25, planning agent; `hmac` pending owner authorization.
+  Date/Author: 2026-12-25, planning agent; `hmac` authorized on 2026-12-29.
 - D6. Decision: legacy migration is explicit and additive. The existing
   algorithm is the named profile `legacy-sha256-canonical-json`. New code
   cannot compute a legacy fingerprint through `RequestFingerprinter`; the only
@@ -415,7 +415,7 @@ repository's first formal proof. If the code limit is approached before
   `OperationIdentity::new` with cloned fields and no consumer stores
   `IdempotencyRecord`. A store reading its own rows uses
   `RequestFingerprint::from_stored_parts`. Date/Author: 2026-12-25, planning
-  agent; pending owner acceptance.
+  agent; accepted on 2026-12-29.
 - D7. Decision: formal proof with Verus is used for exactly one property,
   injectivity of the canonical field encoding and of the identity field layout,
   proved on an independent model. Fingerprint comparison, profile parsing, and
@@ -1435,6 +1435,48 @@ and an entry in "Decision log". The same holds for the fingerprint layout after
 toolchain on the host; both may be removed when the work ends.
 
 ## Artefacts and notes
+
+### EP-M0 results on 29 December 2026
+
+All three probes support proceeding. Source and manifests match `f535f24` after
+removing the temporary changes. The implementation branch starts at the
+approved plan revision `a93fcb0`. Keep the core independent of the optional
+adapter features in issue #255. Reconcile those features before integration.
+Issue #257 tracks the additional bounded comparison check under #268 outside
+the D9 milestone.
+
+The shared installer and runner used the full revision in "Owner decisions".
+The model reversed the little-endian bytes from `vstd::bytes` and applied
+`lemma_auto_spec_u64_to_from_le_bytes` to establish length and injectivity. The
+frame proof recovered the tag, eight length bytes, payload and suffix from
+equal concatenations, with each payload length bounded by `u64::MAX`. Replacing
+the tag with a constant made the first-byte assertion fail. Production
+correspondence remains unverified until `EP-M2`.
+
+```plaintext
+$ prover-tools verus install --repo-root .
+Installed Verus 0.2026.12.20.7c69201
+$ prover-tools verus run --repo-root . --proof-file probe.rs
+verification results:: 2 verified, 0 errors
+Elapsed 5.92 seconds, maximum resident set 347476 KiB
+$ prover-tools verus run --repo-root . --proof-file omitted_tag.rs
+verification results:: 1 verified, 1 errors
+$ cargo tree --offline -i digest@0.11.3
+digest v0.11.3
+├── hmac v0.13.0
+├── sha1 v0.11.0
+└── sha2 v0.11.1
+$ cargo tree --locked --offline -e features -i serde_json
+serde_json v1.0.154
+```
+
+The dependency excerpts omit transitive paths. An unqualified `digest` was
+ambiguous because the graph also contains 0.10.7. Both direct dependencies
+resolve to 0.11.3. The application uses the default and `std` JSON features.
+The separate build graph includes `unbounded_depth` through `cargo_metadata`.
+No application feature change is needed.
+
+### Initial reconnaissance
 
 Reconnaissance observations at `f535f24`, 2026-12-25:
 
