@@ -106,7 +106,7 @@ jobs:
           set -o pipefail;
           netsuke --verbose build nixie 2>&1 | tee /tmp/netsuke-nixie-actix-v2a-adopt-netsuke-ci.out
       - name: Install Whitaker Dylint suite
-        uses: leynos/shared-actions/.github/actions/install-whitaker@cf35217c1372ad9ab76a841fb642b84ee3b98da7
+        uses: leynos/shared-actions/.github/actions/install-whitaker@66f936f1cafbddc24cb19587aebdc7f4c8dbd555
         with:
           # Keeps rustc-codegen-cranelift available for the lint suite's
           # toolchain, should a Cranelift opt-in return.
