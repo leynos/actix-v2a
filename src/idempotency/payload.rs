@@ -31,9 +31,7 @@ pub struct PayloadHash([u8; 32]);
 impl PayloadHash {
     /// Construct a hash from a fixed-size byte array.
     #[must_use]
-    pub const fn from_bytes(bytes: [u8; 32]) -> Self {
-        Self(bytes)
-    }
+    pub const fn from_bytes(bytes: [u8; 32]) -> Self { Self(bytes) }
 
     /// Construct a hash from a byte slice.
     ///
@@ -54,15 +52,11 @@ impl PayloadHash {
 
     /// Access the raw digest bytes.
     #[must_use]
-    pub const fn as_bytes(&self) -> &[u8; 32] {
-        &self.0
-    }
+    pub const fn as_bytes(&self) -> &[u8; 32] { &self.0 }
 
     /// Encode the digest as lowercase hexadecimal.
     #[must_use]
-    pub fn to_hex(&self) -> String {
-        hex::encode(self.0)
-    }
+    pub fn to_hex(&self) -> String { hex::encode(self.0) }
 }
 
 impl std::fmt::Display for PayloadHash {

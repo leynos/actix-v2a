@@ -1,7 +1,9 @@
 //! Tracing coverage for public pagination cursor operations.
 
 use std::sync::{
-    Arc, Mutex, MutexGuard,
+    Arc,
+    Mutex,
+    MutexGuard,
     atomic::{AtomicU64, Ordering},
 };
 
@@ -9,7 +11,11 @@ use actix_v2a::pagination::{Cursor, CursorError};
 use base64::Engine as _;
 use serde::{Serialize, Serializer};
 use tracing::{
-    Event, Id, Level, Metadata, Subscriber,
+    Event,
+    Id,
+    Level,
+    Metadata,
+    Subscriber,
     field::{Field, Visit},
     level_filters::LevelFilter,
     subscriber::{Interest, with_default},
@@ -107,17 +113,11 @@ struct TraceRecorder {
 }
 
 impl TraceRecorder {
-    fn push_span(&self, name: &str) {
-        recover_lock(&self.spans).push(name.to_owned());
-    }
+    fn push_span(&self, name: &str) { recover_lock(&self.spans).push(name.to_owned()); }
 
-    fn push_event(&self, event: RecordedEvent) {
-        recover_lock(&self.events).push(event);
-    }
+    fn push_event(&self, event: RecordedEvent) { recover_lock(&self.events).push(event); }
 
-    fn span_names(&self) -> Vec<String> {
-        recover_lock(&self.spans).clone()
-    }
+    fn span_names(&self) -> Vec<String> { recover_lock(&self.spans).clone() }
 
     fn error_events(&self) -> Vec<String> {
         recover_lock(&self.events)
@@ -153,13 +153,9 @@ impl Subscriber for RecordingSubscriber {
         Interest::always()
     }
 
-    fn enabled(&self, _metadata: &Metadata<'_>) -> bool {
-        true
-    }
+    fn enabled(&self, _metadata: &Metadata<'_>) -> bool { true }
 
-    fn max_level_hint(&self) -> Option<LevelFilter> {
-        Some(LevelFilter::TRACE)
-    }
+    fn max_level_hint(&self) -> Option<LevelFilter> { Some(LevelFilter::TRACE) }
 
     fn new_span(&self, attributes: &tracing::span::Attributes<'_>) -> Id {
         self.recorder.push_span(attributes.metadata().name());

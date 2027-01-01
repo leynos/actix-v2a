@@ -17,18 +17,28 @@ pub mod stream_reset;
 
 pub use actix_adapter::{apply_actix_event_stream_cache_control, extract_actix_replay_cursor};
 pub use cache_control::{
-    CACHE_CONTROL_HEADER, EVENT_STREAM_CACHE_CONTROL, apply_event_stream_cache_control,
+    CACHE_CONTROL_HEADER,
+    EVENT_STREAM_CACHE_CONTROL,
+    apply_event_stream_cache_control,
 };
 pub use event_id::{EventId, EventIdValidationError};
 pub use frame::{SseFrameError, render_comment_frame, render_event_frame};
 pub use header::SseHeader;
 pub use heartbeat::{
-    DEFAULT_HEARTBEAT_INTERVAL, HeartbeatPolicy, HeartbeatPolicyError, render_heartbeat_frame,
+    DEFAULT_HEARTBEAT_INTERVAL,
+    HeartbeatPolicy,
+    HeartbeatPolicyError,
+    render_heartbeat_frame,
 };
 pub use replay_cursor::{
-    LAST_EVENT_ID_HEADER, ReplayCursor, ReplayCursorError, extract_replay_cursor,
+    LAST_EVENT_ID_HEADER,
+    ReplayCursor,
+    ReplayCursorError,
+    extract_replay_cursor,
     map_replay_cursor_error,
 };
 pub use stream_reset::{
-    STREAM_RESET_EVENT_NAME, STREAM_RESET_REPLAY_UNAVAILABLE_PAYLOAD, render_stream_reset_frame,
+    STREAM_RESET_EVENT_NAME,
+    STREAM_RESET_REPLAY_UNAVAILABLE_PAYLOAD,
+    render_stream_reset_frame,
 };

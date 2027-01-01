@@ -134,27 +134,19 @@ impl<Key> Cursor<Key> {
     /// assert_eq!(cursor.direction(), Direction::Prev);
     /// ```
     #[must_use]
-    pub const fn with_direction(key: Key, dir: Direction) -> Self {
-        Self { key, dir }
-    }
+    pub const fn with_direction(key: Key, dir: Direction) -> Self { Self { key, dir } }
 
     /// Borrow the cursor key.
     #[must_use]
-    pub const fn key(&self) -> &Key {
-        &self.key
-    }
+    pub const fn key(&self) -> &Key { &self.key }
 
     /// Access the pagination direction.
     #[must_use]
-    pub const fn direction(&self) -> Direction {
-        self.dir
-    }
+    pub const fn direction(&self) -> Direction { self.dir }
 
     /// Consume the cursor and return the inner key.
     #[must_use]
-    pub fn into_inner(self) -> Key {
-        self.key
-    }
+    pub fn into_inner(self) -> Key { self.key }
 
     /// Decompose the cursor into its constituent parts (key and direction).
     ///
@@ -169,9 +161,7 @@ impl<Key> Cursor<Key> {
     /// assert_eq!(dir, Direction::Prev);
     /// ```
     #[must_use]
-    pub fn into_parts(self) -> (Key, Direction) {
-        (self.key, self.dir)
-    }
+    pub fn into_parts(self) -> (Key, Direction) { (self.key, self.dir) }
 }
 
 impl<Key> Cursor<Key>
@@ -205,9 +195,7 @@ where
     /// base64url, and [`CursorError::Deserialize`] when the decoded JSON does
     /// not match the expected cursor shape.
     #[instrument(skip(token))]
-    pub fn decode(token: &str) -> Result<Self, CursorError> {
-        decode_cursor(token)
-    }
+    pub fn decode(token: &str) -> Result<Self, CursorError> { decode_cursor(token) }
 }
 
 fn encode_cursor<Key>(cursor: &Cursor<Key>) -> Result<String, CursorError>

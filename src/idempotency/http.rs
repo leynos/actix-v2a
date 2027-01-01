@@ -56,7 +56,9 @@ mod tests {
 
     use super::{extract_idempotency_key, map_idempotency_key_error};
     use crate::{
-        ErrorCode, IdempotencyKeyValidationError, idempotency::http::IDEMPOTENCY_CONFLICT_MESSAGE,
+        ErrorCode,
+        IdempotencyKeyValidationError,
+        idempotency::http::IDEMPOTENCY_CONFLICT_MESSAGE,
     };
 
     #[test]

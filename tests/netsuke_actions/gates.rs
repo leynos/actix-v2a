@@ -51,8 +51,7 @@ impl Gate {
             (Some("uv"), _) if line.contains("typos-config-builder") => Some(Self::Spelling),
             (Some("uv"), _) if line.contains("cv005-contracts") => Some(Self::WorkflowContracts),
             (Some("cargo"), Some("fmt")) | (Some("mdtablefix"), _) => Some(Self::CheckFmt),
-            (Some("cargo"), Some("doc" | "clippy"))
-            | (Some("git" | "yamllint" | "actionlint" | "whitaker"), _) => Some(Self::Lint),
+            (Some("cargo"), Some("doc" | "clippy")) | (Some("whitaker"), _) => Some(Self::Lint),
             (Some("cargo"), Some("nextest" | "test"))
                 if line.contains("--test\tdocumentation_examples") =>
             {
@@ -75,11 +74,7 @@ pub const CHECK_FMT: [&str; 2] = [
 
 /// The commands `lint` runs, in order. Whitaker names the manifest by absolute path, because it
 /// runs from the checkout's parent; `{manifest}` stands for that path.
-pub const LINT: [&str; 7] = [
-    "git\tls-files\t--cached\t--\t*.yml\t*.yaml",
-    "git\tls-files\t-z\t*.yml\t*.yaml",
-    "yamllint\t--strict\t--\ttracked.yml",
-    "actionlint",
+pub const LINT: [&str; 3] = [
     "cargo\tdoc\t--no-deps",
     "cargo\tclippy\t--all-targets\t--all-features\t--\t-D\twarnings",
     "whitaker\t--manifest-path\t{manifest}\t--all\t--\t--all-targets\t--all-features",
@@ -148,9 +143,7 @@ pub enum Runner {
 
 impl Runner {
     /// Whether the sandbox should install a fake `cargo-nextest`.
-    pub const fn has_nextest(self) -> bool {
-        matches!(self, Self::Nextest)
-    }
+    pub const fn has_nextest(self) -> bool { matches!(self, Self::Nextest) }
 
     /// The commands `test` should run with this runner, in order.
     pub const fn commands(self) -> &'static [&'static str] {
@@ -206,7 +199,6 @@ impl Runner {
 /// A `lint` step made to fail, and the steps that should have run by then.
 #[derive(Clone, Copy, Debug)]
 pub enum LintFailure {
-    Yamllint,
     Rustdoc,
     Clippy,
 }
@@ -215,7 +207,6 @@ impl LintFailure {
     /// The `FAILING_COMMAND` value that makes the fake tool fail this step.
     pub const fn failing_command(self) -> &'static str {
         match self {
-            Self::Yamllint => "yamllint",
             Self::Rustdoc => "cargo doc",
             Self::Clippy => "cargo clippy",
         }
@@ -224,9 +215,8 @@ impl LintFailure {
     /// The lint commands that run up to and including the failing step.
     pub const fn attempted(self) -> &'static [&'static str] {
         match self {
-            Self::Yamllint => LINT.split_at(3).0,
-            Self::Rustdoc => LINT.split_at(5).0,
-            Self::Clippy => LINT.split_at(6).0,
+            Self::Rustdoc => LINT.split_at(1).0,
+            Self::Clippy => LINT.split_at(2).0,
         }
     }
 }
@@ -252,7 +242,8 @@ impl UvGate {
     /// The CV-005 workflow contracts, run by `cv005-contracts`.
     pub const WORKFLOW_CONTRACTS: Self = Self {
         gate: Gate::WorkflowContracts,
-        prefix: "uv\ttool\trun\t--python\t3.13\t--from\tgit+https://github.com/leynos/shared-actions@",
+        prefix:
+            "uv\ttool\trun\t--python\t3.13\t--from\tgit+https://github.com/leynos/shared-actions@",
         suffix: "#subdirectory=packages/cv005-contracts\tcv005-contracts\tcheck\t--repository\t.",
     };
 

@@ -46,9 +46,7 @@ impl IdempotencyKey {
 
     /// Construct a key directly from an already validated UUID.
     #[must_use]
-    pub fn from_uuid(uuid: Uuid) -> Self {
-        Self(uuid, uuid.to_string())
-    }
+    pub fn from_uuid(uuid: Uuid) -> Self { Self(uuid, uuid.to_string()) }
 
     /// Generate a random key for testing or synthetic requests.
     #[must_use]
@@ -59,9 +57,7 @@ impl IdempotencyKey {
 
     /// Access the UUID representation.
     #[must_use]
-    pub const fn as_uuid(&self) -> &Uuid {
-        &self.0
-    }
+    pub const fn as_uuid(&self) -> &Uuid { &self.0 }
 
     fn from_str(value: &str) -> Result<Self, IdempotencyKeyValidationError> {
         if value.trim().is_empty() {
@@ -78,9 +74,7 @@ impl IdempotencyKey {
 }
 
 impl AsRef<str> for IdempotencyKey {
-    fn as_ref(&self) -> &str {
-        self.1.as_str()
-    }
+    fn as_ref(&self) -> &str { self.1.as_str() }
 }
 
 impl fmt::Display for IdempotencyKey {
@@ -90,17 +84,13 @@ impl fmt::Display for IdempotencyKey {
 }
 
 impl From<IdempotencyKey> for String {
-    fn from(value: IdempotencyKey) -> Self {
-        value.1
-    }
+    fn from(value: IdempotencyKey) -> Self { value.1 }
 }
 
 impl TryFrom<String> for IdempotencyKey {
     type Error = IdempotencyKeyValidationError;
 
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        Self::from_str(&value)
-    }
+    fn try_from(value: String) -> Result<Self, Self::Error> { Self::from_str(&value) }
 }
 
 #[cfg(test)]

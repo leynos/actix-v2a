@@ -179,32 +179,22 @@ impl Error {
 
     /// Access the machine-readable error code.
     #[must_use]
-    pub const fn code(&self) -> ErrorCode {
-        self.code
-    }
+    pub const fn code(&self) -> ErrorCode { self.code }
 
     /// Access the human-readable error message.
     #[must_use]
-    pub const fn message(&self) -> &str {
-        self.message.as_str()
-    }
+    pub const fn message(&self) -> &str { self.message.as_str() }
 
     /// Access the trace identifier, if present.
     #[must_use]
-    pub fn trace_id(&self) -> Option<&str> {
-        self.trace_id.as_deref()
-    }
+    pub fn trace_id(&self) -> Option<&str> { self.trace_id.as_deref() }
 
     /// Access structured error details, if present.
     #[must_use]
-    pub const fn details(&self) -> Option<&Value> {
-        self.details.as_ref()
-    }
+    pub const fn details(&self) -> Option<&Value> { self.details.as_ref() }
 
     #[must_use]
-    pub(crate) const fn http_status(&self) -> Option<u16> {
-        self.http_status
-    }
+    pub(crate) const fn http_status(&self) -> Option<u16> { self.http_status }
 
     /// Attach a validated trace identifier to the payload.
     ///

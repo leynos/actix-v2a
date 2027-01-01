@@ -71,15 +71,11 @@ impl PageParams {
 
     /// Borrow the opaque cursor token, if present.
     #[must_use]
-    pub fn cursor(&self) -> Option<&str> {
-        self.cursor.as_deref()
-    }
+    pub fn cursor(&self) -> Option<&str> { self.cursor.as_deref() }
 
     /// Return the normalized page size.
     #[must_use]
-    pub const fn limit(&self) -> usize {
-        self.limit
-    }
+    pub const fn limit(&self) -> usize { self.limit }
 }
 
 impl<'de> Deserialize<'de> for PageParams {

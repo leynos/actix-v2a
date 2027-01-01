@@ -122,9 +122,7 @@ impl Command<'_> {
     }
 
     /// Whether this command installs Ninja.
-    fn installs_ninja(&self) -> bool {
-        self.segment.0.contains(&"ninja-build")
-    }
+    fn installs_ninja(&self) -> bool { self.segment.0.contains(&"ninja-build") }
 
     /// Describes this command running before the installs.
     fn premature(&self) -> String {
@@ -166,9 +164,7 @@ struct Installed {
 
 impl Installed {
     /// Whether both the pinned Netsuke and Ninja are available.
-    const fn is_ready(&self) -> bool {
-        self.netsuke && self.ninja
-    }
+    const fn is_ready(&self) -> bool { self.netsuke && self.ninja }
 
     /// Records any install that `command` performs.
     fn observe(&mut self, command: &Command<'_>) {

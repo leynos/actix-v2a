@@ -59,7 +59,7 @@ fn test_selects_the_available_runner(#[case] runner: Runner) -> Result<()> {
     Ok(())
 }
 
-/// `lint` checks YAML and workflows, then runs rustdoc, Clippy, and Whitaker, each with warnings denied, and Whitaker alone
+/// `lint` runs rustdoc, Clippy, then Whitaker, each with warnings denied, and Whitaker alone
 /// starts outside the checkout, clears an inherited encoded-flags variable, and takes only the
 /// literal warning flags.
 #[rstest]
@@ -98,7 +98,6 @@ fn lint_runs_rustdoc_clippy_then_whitaker_with_warnings_denied() -> Result<()> {
 
 /// A failing `lint` step fails the action and stops the later steps.
 #[rstest]
-#[case::yamllint_fails(LintFailure::Yamllint)]
 #[case::rustdoc_fails(LintFailure::Rustdoc)]
 #[case::clippy_fails(LintFailure::Clippy)]
 fn lint_stops_at_the_first_failing_step(#[case] failure: LintFailure) -> Result<()> {
@@ -115,14 +114,7 @@ fn lint_stops_at_the_first_failing_step(#[case] failure: LintFailure) -> Result<
 #[rstest]
 fn lint_fails_when_whitaker_is_missing() -> Result<()> {
     let sandbox = ActionSandbox::empty()?;
-    for tool in [
-        FakeTool::Git,
-        FakeTool::Yamllint,
-        FakeTool::Actionlint,
-        FakeTool::Cargo,
-    ] {
-        sandbox.install(tool, ToolHome::Path)?;
-    }
+    sandbox.install(FakeTool::Cargo, ToolHome::Path)?;
     ensure!(
         !run(&sandbox, Gate::Lint)?,
         "lint must fail without whitaker"
@@ -173,10 +165,6 @@ fn all_runs_every_gate_serially_in_declared_order() -> Result<()> {
         Gate::WorkflowContracts,
         Gate::CheckFmt,
         Gate::CheckFmt,
-        Gate::Lint,
-        Gate::Lint,
-        Gate::Lint,
-        Gate::Lint,
         Gate::Lint,
         Gate::Lint,
         Gate::Lint,

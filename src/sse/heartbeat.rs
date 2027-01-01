@@ -72,9 +72,7 @@ impl HeartbeatPolicy {
 
     /// Access the configured heartbeat interval.
     #[must_use]
-    pub const fn interval(&self) -> Duration {
-        self.interval
-    }
+    pub const fn interval(&self) -> Duration { self.interval }
 }
 
 impl Default for HeartbeatPolicy {
@@ -106,9 +104,7 @@ impl Default for HeartbeatPolicy {
 /// assert_eq!(frame, ":\n\n");
 /// ```
 #[must_use = "heartbeat frames must be written to the response stream to keep the connection warm"]
-pub fn render_heartbeat_frame() -> Result<String, SseFrameError> {
-    render_comment_frame("")
-}
+pub fn render_heartbeat_frame() -> Result<String, SseFrameError> { render_comment_frame("") }
 
 #[cfg(test)]
 mod tests {
@@ -119,7 +115,10 @@ mod tests {
     use rstest::rstest;
 
     use super::{
-        DEFAULT_HEARTBEAT_INTERVAL, HeartbeatPolicy, HeartbeatPolicyError, render_heartbeat_frame,
+        DEFAULT_HEARTBEAT_INTERVAL,
+        HeartbeatPolicy,
+        HeartbeatPolicyError,
+        render_heartbeat_frame,
     };
 
     #[test]

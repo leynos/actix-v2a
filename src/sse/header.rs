@@ -33,15 +33,11 @@ impl SseHeader {
 
     /// Borrow the header name.
     #[must_use]
-    pub fn name(&self) -> &str {
-        &self.name
-    }
+    pub fn name(&self) -> &str { &self.name }
 
     /// Borrow the header value.
     #[must_use]
-    pub fn value(&self) -> &str {
-        &self.value
-    }
+    pub fn value(&self) -> &str { &self.value }
 
     pub(crate) fn has_name(&self, expected: &str) -> bool {
         self.name.eq_ignore_ascii_case(expected)

@@ -81,33 +81,23 @@ pub struct ReplayCursor(EventId);
 impl ReplayCursor {
     /// Wrap an already validated event identifier.
     #[must_use]
-    pub const fn new(event_id: EventId) -> Self {
-        Self(event_id)
-    }
+    pub const fn new(event_id: EventId) -> Self { Self(event_id) }
 
     /// Access the wrapped event identifier.
     #[must_use]
-    pub const fn event_id(&self) -> &EventId {
-        &self.0
-    }
+    pub const fn event_id(&self) -> &EventId { &self.0 }
 
     /// Unwrap the inner event identifier.
     #[must_use]
-    pub fn into_event_id(self) -> EventId {
-        self.0
-    }
+    pub fn into_event_id(self) -> EventId { self.0 }
 }
 
 impl AsRef<str> for ReplayCursor {
-    fn as_ref(&self) -> &str {
-        self.0.as_ref()
-    }
+    fn as_ref(&self) -> &str { self.0.as_ref() }
 }
 
 impl fmt::Display for ReplayCursor {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(formatter)
-    }
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result { self.0.fmt(formatter) }
 }
 
 /// Extract the replay cursor from request headers.
@@ -196,11 +186,15 @@ mod tests {
     use rstest::rstest;
 
     use super::{
-        LAST_EVENT_ID_HEADER, ReplayCursor, ReplayCursorError, extract_replay_cursor,
+        LAST_EVENT_ID_HEADER,
+        ReplayCursor,
+        ReplayCursorError,
+        extract_replay_cursor,
         map_replay_cursor_error,
     };
     use crate::{
-        ErrorCode, SseHeader,
+        ErrorCode,
+        SseHeader,
         sse::event_id::{EventId, EventIdValidationError},
     };
 

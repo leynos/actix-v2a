@@ -1,7 +1,8 @@
 //! Actix responder support for the shared API error envelope.
 
 use actix_web::{
-    HttpResponse, ResponseError,
+    HttpResponse,
+    ResponseError,
     http::{StatusCode, header::HeaderValue},
 };
 use tracing::error;
@@ -237,13 +238,9 @@ mod tests {
         assert_eq!(payload.details(), Some(&json!({"field": "name"})));
     }
 
-    fn bad_request_error() -> actix_web::Error {
-        actix_web::error::ErrorBadRequest("boom")
-    }
+    fn bad_request_error() -> actix_web::Error { actix_web::error::ErrorBadRequest("boom") }
 
-    fn not_found_error() -> actix_web::Error {
-        actix_web::error::ErrorNotFound("missing route")
-    }
+    fn not_found_error() -> actix_web::Error { actix_web::error::ErrorNotFound("missing route") }
 
     fn unmapped_client_error() -> actix_web::Error {
         actix_web::error::InternalError::new("teapot", StatusCode::IM_A_TEAPOT).into()
