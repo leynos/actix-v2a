@@ -889,7 +889,22 @@ test gap and blocks nothing.
 
 ## YAML and workflow linting
 
-`netsuke build lint` first runs `yamllint --strict` over every tracked YAML file
-and then `actionlint`. `.yamllint.yml` extends the estate base in
+`netsuke build lint` first runs `yamllint --strict` over every tracked YAML
+file and then `actionlint`. `.yamllint.yml` extends the estate base in
 `.yamllint-estate.yml`. CI installs both tools with the shared
 `install-yaml-lint` action.
+
+## Running uv through the helper
+
+Every `uv` call in the Makefile goes through `scripts/uv_gate.py`, a copy of
+the helper in
+[shared-actions](https://github.com/leynos/shared-actions/tree/main/uv_gate).
+The helper cleans the environment, uses the global uv cache, runs offline
+first, and goes online at most once, only when uv proves a cache entry, a
+managed Python or a Git source is missing. The copy is vendored byte for byte
+and is never edited in place: the concordat `uv-gate-baseline` rule audits its
+digest, so the repository's file-length and scripting-stack conventions do not
+apply to it. A caller's `UV=/path/to/uv` is honoured by putting that uv's
+directory on `PATH`, so the executable must be named `uv`. A Git-sourced tool
+that is not cached yet needs uv 0.11.28 or newer; with an older uv, running the
+tool once with `uvx` warms the cache.
