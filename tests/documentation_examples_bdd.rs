@@ -148,4 +148,6 @@ fn documented_fragments(body: &str) -> Result<Vec<String>, String> {
 }
 
 #[scenario(path = "tests/features/documentation_examples.feature")]
-fn documented_user_guide_examples(world: World) { drop(world); }
+fn documented_user_guide_examples(world: World) {
+    drop(world);
+}

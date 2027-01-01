@@ -45,9 +45,7 @@ mod tests {
     //! Regression coverage for the shared SSE replay-reset helper.
 
     use super::{
-        STREAM_RESET_EVENT_NAME,
-        STREAM_RESET_REPLAY_UNAVAILABLE_PAYLOAD,
-        render_stream_reset_frame,
+        STREAM_RESET_EVENT_NAME, STREAM_RESET_REPLAY_UNAVAILABLE_PAYLOAD, render_stream_reset_frame,
     };
 
     #[test]

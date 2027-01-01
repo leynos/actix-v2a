@@ -3,13 +3,8 @@
 use actix_web::http::header::{CACHE_CONTROL, HeaderMap, HeaderValue};
 
 use crate::sse::{
-    EVENT_STREAM_CACHE_CONTROL,
-    LAST_EVENT_ID_HEADER,
-    ReplayCursor,
-    ReplayCursorError,
-    SseHeader,
-    extract_replay_cursor,
-    replay_cursor::log_replay_cursor_extraction_error,
+    EVENT_STREAM_CACHE_CONTROL, LAST_EVENT_ID_HEADER, ReplayCursor, ReplayCursorError, SseHeader,
+    extract_replay_cursor, replay_cursor::log_replay_cursor_extraction_error,
 };
 
 /// Apply the canonical SSE cache-control policy to Actix response headers.
@@ -56,25 +51,15 @@ mod tests {
     //! Regression coverage for Actix SSE adapters.
 
     use std::sync::{
-        Arc,
-        Mutex,
-        MutexGuard,
+        Arc, Mutex, MutexGuard,
         atomic::{AtomicU64, Ordering},
     };
 
     use actix_web::http::header::{
-        CACHE_CONTROL,
-        CONTENT_TYPE,
-        HeaderMap,
-        HeaderName,
-        HeaderValue,
+        CACHE_CONTROL, CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue,
     };
     use tracing::{
-        Event,
-        Id,
-        Level,
-        Metadata,
-        Subscriber,
+        Event, Id, Level, Metadata, Subscriber,
         field::{Field, Visit},
         level_filters::LevelFilter,
         subscriber::{Interest, with_default},
@@ -171,7 +156,9 @@ mod tests {
     }
 
     impl TraceRecorder {
-        fn push_event(&self, event: RecordedEvent) { recover_lock(&self.events).push(event); }
+        fn push_event(&self, event: RecordedEvent) {
+            recover_lock(&self.events).push(event);
+        }
 
         fn error_events(&self) -> Vec<String> {
             recover_lock(&self.events)
@@ -207,9 +194,13 @@ mod tests {
             Interest::always()
         }
 
-        fn enabled(&self, _metadata: &Metadata<'_>) -> bool { true }
+        fn enabled(&self, _metadata: &Metadata<'_>) -> bool {
+            true
+        }
 
-        fn max_level_hint(&self) -> Option<LevelFilter> { Some(LevelFilter::TRACE) }
+        fn max_level_hint(&self) -> Option<LevelFilter> {
+            Some(LevelFilter::TRACE)
+        }
 
         fn new_span(&self, _attributes: &tracing::span::Attributes<'_>) -> Id {
             Id::from_u64(self.next_id.fetch_add(1, Ordering::Relaxed))

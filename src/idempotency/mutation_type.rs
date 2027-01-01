@@ -49,7 +49,9 @@ impl MutationType {
 
     /// Access the discriminator as a string.
     #[must_use]
-    pub const fn as_str(&self) -> &str { self.0.as_str() }
+    pub const fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
 }
 
 impl fmt::Display for MutationType {
@@ -59,13 +61,17 @@ impl fmt::Display for MutationType {
 }
 
 impl From<MutationType> for String {
-    fn from(value: MutationType) -> Self { value.0 }
+    fn from(value: MutationType) -> Self {
+        value.0
+    }
 }
 
 impl TryFrom<String> for MutationType {
     type Error = MutationTypeValidationError;
 
-    fn try_from(value: String) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 
 #[cfg(test)]

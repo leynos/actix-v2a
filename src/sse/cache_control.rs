@@ -50,9 +50,7 @@ mod tests {
     use proptest::prelude::*;
 
     use super::{
-        CACHE_CONTROL_HEADER,
-        EVENT_STREAM_CACHE_CONTROL,
-        apply_event_stream_cache_control,
+        CACHE_CONTROL_HEADER, EVENT_STREAM_CACHE_CONTROL, apply_event_stream_cache_control,
     };
     use crate::SseHeader;
 

@@ -16,7 +16,9 @@ use super::{
 };
 
 /// Parses a fixture through the same reader the real workflows use.
-fn parse(source: &str) -> Result<Value> { reader::parse("fixture", source) }
+fn parse(source: &str) -> Result<Value> {
+    reader::parse("fixture", source)
+}
 
 /// The estate's runner expression, as a lane writes it.
 const ESTATE: &str = concat!(

@@ -25,7 +25,9 @@ const FORK_CONDITION: &str = "github.event.pull_request.head.repo.fork";
 const DEPENDABOT_CONDITION: &str = "github.event.pull_request.user.login == 'dependabot[bot]'";
 
 /// The condition under which a pull request falls back to the hosted pool.
-fn hosted_condition() -> String { format!("({FORK_CONDITION} || {DEPENDABOT_CONDITION})") }
+fn hosted_condition() -> String {
+    format!("({FORK_CONDITION} || {DEPENDABOT_CONDITION})")
+}
 
 /// The origin of a run, as far as the runner expression can tell.
 #[derive(Clone, Copy, Debug)]
@@ -41,7 +43,9 @@ pub enum Origin {
 }
 
 /// Removes one pair of single quotes, or returns `None` for an unquoted term.
-fn unquoted(term: &str) -> Option<&str> { term.trim().strip_prefix('\'')?.strip_suffix('\'') }
+fn unquoted(term: &str) -> Option<&str> {
+    term.trim().strip_prefix('\'')?.strip_suffix('\'')
+}
 
 /// Returns the label a `runs-on` expression selects for a run, or `None` when
 /// it is not the estate's `(<fork> || <dependabot>) && '<hosted>' || '<label>'`

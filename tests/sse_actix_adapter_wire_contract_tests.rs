@@ -17,9 +17,7 @@
 //! observable public API boundary.
 
 use actix_v2a::{
-    EVENT_STREAM_CACHE_CONTROL,
-    LAST_EVENT_ID_HEADER,
-    apply_actix_event_stream_cache_control,
+    EVENT_STREAM_CACHE_CONTROL, LAST_EVENT_ID_HEADER, apply_actix_event_stream_cache_control,
     extract_actix_replay_cursor,
 };
 use actix_web::http::header::{CACHE_CONTROL, CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue};

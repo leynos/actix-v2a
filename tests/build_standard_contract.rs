@@ -183,8 +183,7 @@ fn the_workflows_install_the_linker_and_hold_coverage_out_of_the_standard() -> R
 /// pass by reading nothing.
 #[test]
 fn the_workflow_reader_reports_a_missing_line_and_a_missing_step() -> Result<(), String> {
-    let workflow =
-        "steps:\n  - uses: org/setup-rust@abc\n    with:\n      install-mold: 'true'\n  - uses: \
+    let workflow = "steps:\n  - uses: org/setup-rust@abc\n    with:\n      install-mold: 'true'\n  - uses: \
          org/setup-rust@def\n";
     let found = missing(workflow, "w.yml", "setup-rust@", "install-mold: 'true'");
     require(found.len() == 1, || {

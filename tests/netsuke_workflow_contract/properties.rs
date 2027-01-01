@@ -106,7 +106,9 @@ fn expected_problems(job: &[Placed]) -> usize {
 }
 
 /// Runs the rule over the steps `job` lays out.
-fn reported_problems(job: &[Placed]) -> usize { rules::missing_installs(&steps(job)).len() }
+fn reported_problems(job: &[Placed]) -> usize {
+    rules::missing_installs(&steps(job)).len()
+}
 
 proptest! {
     /// The scan reports exactly the needing commands before both installs,

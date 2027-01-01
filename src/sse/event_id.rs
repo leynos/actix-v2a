@@ -64,7 +64,9 @@ impl EventId {
 
     /// Access the identifier as a string slice.
     #[must_use]
-    pub const fn as_str(&self) -> &str { self.0.as_str() }
+    pub const fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
 
     /// Validate an identifier string without allocating.
     ///
@@ -94,7 +96,9 @@ impl EventId {
 }
 
 impl AsRef<str> for EventId {
-    fn as_ref(&self) -> &str { self.as_str() }
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 
 impl fmt::Display for EventId {
@@ -104,7 +108,9 @@ impl fmt::Display for EventId {
 }
 
 impl From<EventId> for String {
-    fn from(value: EventId) -> Self { value.0 }
+    fn from(value: EventId) -> Self {
+        value.0
+    }
 }
 
 impl TryFrom<String> for EventId {

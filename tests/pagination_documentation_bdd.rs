@@ -1,12 +1,7 @@
 //! Behavioural tests verifying pagination documentation invariants.
 
 use actix_v2a::pagination::{
-    Cursor,
-    CursorError,
-    DEFAULT_LIMIT,
-    MAX_LIMIT,
-    PageParams,
-    PageParamsError,
+    Cursor, CursorError, DEFAULT_LIMIT, MAX_LIMIT, PageParams, PageParamsError,
 };
 use base64::Engine as _;
 use rstest::fixture;
@@ -70,7 +65,9 @@ fn pagination_documentation_parameters_with_limit(
 }
 
 #[given("an invalid base64 cursor token {token}")]
-fn an_invalid_base64_cursor_token(world: &World, token: String) { world.cursor_token.set(token); }
+fn an_invalid_base64_cursor_token(world: &World, token: String) {
+    world.cursor_token.set(token);
+}
 
 #[given("a base64url token containing invalid JSON")]
 fn a_base64url_token_containing_invalid_json(world: &World) {
@@ -286,4 +283,6 @@ fn page_params_error_display_messages_match_snapshots() {
 }
 
 #[scenario(path = "tests/features/pagination_documentation.feature")]
-fn pagination_documentation_invariants(world: World) { drop(world); }
+fn pagination_documentation_invariants(world: World) {
+    drop(world);
+}

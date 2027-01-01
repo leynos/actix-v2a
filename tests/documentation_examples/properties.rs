@@ -34,7 +34,9 @@ fn identifier() -> impl Strategy<Value = String> {
 
 /// A fence language: a lowercase letter followed by lowercase letters or
 /// digits.
-fn language() -> impl Strategy<Value = String> { "[a-z][a-z0-9]*".prop_map(String::from) }
+fn language() -> impl Strategy<Value = String> {
+    "[a-z][a-z0-9]*".prop_map(String::from)
+}
 
 /// One body line, excluding the characters that could close a fence.
 fn body_line() -> impl Strategy<Value = String> {

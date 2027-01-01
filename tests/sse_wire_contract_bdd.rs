@@ -6,21 +6,10 @@ use std::{
 };
 
 use actix_v2a::{
-    CACHE_CONTROL_HEADER,
-    DEFAULT_HEARTBEAT_INTERVAL,
-    EVENT_STREAM_CACHE_CONTROL,
-    EventId,
-    HeartbeatPolicy,
-    LAST_EVENT_ID_HEADER,
-    ReplayCursor,
-    ReplayCursorError,
-    SseHeader,
-    apply_event_stream_cache_control,
-    extract_actix_replay_cursor,
-    extract_replay_cursor,
-    render_event_frame,
-    render_heartbeat_frame,
-    render_stream_reset_frame,
+    CACHE_CONTROL_HEADER, DEFAULT_HEARTBEAT_INTERVAL, EVENT_STREAM_CACHE_CONTROL, EventId,
+    HeartbeatPolicy, LAST_EVENT_ID_HEADER, ReplayCursor, ReplayCursorError, SseHeader,
+    apply_event_stream_cache_control, extract_actix_replay_cursor, extract_replay_cursor,
+    render_event_frame, render_heartbeat_frame, render_stream_reset_frame,
 };
 use actix_web::http::header::{HeaderMap, HeaderName, HeaderValue};
 use rstest::fixture;
@@ -332,4 +321,6 @@ fn the_event_and_stream_reset_frames_match_the_approved_wire_format(world: &Worl
 }
 
 #[scenario(path = "tests/features/sse_wire_contract.feature")]
-fn shared_sse_wire_contract(world: World) { drop(world); }
+fn shared_sse_wire_contract(world: World) {
+    drop(world);
+}

@@ -197,7 +197,9 @@ fn escape_manifest_path(path: &Path) -> String {
         .replace('"', "\\\"")
 }
 
-fn repository_root() -> &'static Path { Path::new(env!("CARGO_MANIFEST_DIR")) }
+fn repository_root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
 
 /// The shared build cache for the generated example package.
 fn target_directory() -> std::path::PathBuf {

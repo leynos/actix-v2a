@@ -212,4 +212,6 @@ fn schema_json(world: &World, schema_name: &str) -> StepResult<String, String> {
 }
 
 #[scenario(path = "tests/features/openapi_schemas.feature")]
-fn shared_openapi_schema_fragments(world: World) { drop(world); }
+fn shared_openapi_schema_fragments(world: World) {
+    drop(world);
+}

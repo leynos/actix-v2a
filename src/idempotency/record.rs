@@ -18,7 +18,9 @@ pub struct ResponseSnapshot {
 impl ResponseSnapshot {
     /// Construct a response snapshot from explicit values.
     #[must_use]
-    pub const fn new(status_code: u16, body: Value) -> Self { Self { status_code, body } }
+    pub const fn new(status_code: u16, body: Value) -> Self {
+        Self { status_code, body }
+    }
 }
 
 /// Stored idempotency record linking a request to its replay snapshot.
@@ -113,11 +115,15 @@ pub struct ReplayMetadata {
 impl ReplayMetadata {
     /// Construct metadata for a fresh response.
     #[must_use]
-    pub const fn fresh() -> Self { Self { replayed: false } }
+    pub const fn fresh() -> Self {
+        Self { replayed: false }
+    }
 
     /// Construct metadata for a replayed response.
     #[must_use]
-    pub const fn replayed() -> Self { Self { replayed: true } }
+    pub const fn replayed() -> Self {
+        Self { replayed: true }
+    }
 }
 
 #[cfg(test)]
@@ -127,14 +133,8 @@ mod tests {
     use serde_json::json;
 
     use super::{
-        IdempotencyKey,
-        IdempotencyLookupQuery,
-        IdempotencyLookupResult,
-        IdempotencyRecord,
-        MutationType,
-        PayloadHash,
-        ReplayMetadata,
-        ResponseSnapshot,
+        IdempotencyKey, IdempotencyLookupQuery, IdempotencyLookupResult, IdempotencyRecord,
+        MutationType, PayloadHash, ReplayMetadata, ResponseSnapshot,
     };
 
     #[test]

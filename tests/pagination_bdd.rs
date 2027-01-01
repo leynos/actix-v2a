@@ -1,12 +1,7 @@
 //! Behavioural tests for the pagination foundation.
 
 use actix_v2a::pagination::{
-    Cursor,
-    CursorError,
-    Direction,
-    PageParams,
-    Paginated,
-    PaginationLinks,
+    Cursor, CursorError, Direction, PageParams, Paginated, PaginationLinks,
 };
 use rstest::fixture;
 use rstest_bdd::Slot;
@@ -293,7 +288,11 @@ fn the_decoded_cursor_has_direction_prev(world: &World) {
 }
 
 #[scenario(path = "tests/features/pagination.feature")]
-fn pagination_crate_foundation(world: World) { drop(world); }
+fn pagination_crate_foundation(world: World) {
+    drop(world);
+}
 
 #[scenario(path = "tests/features/direction_aware_cursors.feature")]
-fn direction_aware_cursor_pagination(world: World) { drop(world); }
+fn direction_aware_cursor_pagination(world: World) {
+    drop(world);
+}

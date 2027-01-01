@@ -1,16 +1,11 @@
 //! Handler-level tests for pagination HTTP error mapping.
 
 use actix_v2a::{
-    Error,
-    ErrorCode,
+    Error, ErrorCode,
     pagination::{Cursor, CursorError, PageParams, Paginated, PaginationLinks},
 };
 use actix_web::{
-    App,
-    HttpRequest,
-    HttpResponse,
-    Responder,
-    test as actix_test,
+    App, HttpRequest, HttpResponse, Responder, test as actix_test,
     web::{self, ServiceConfig},
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
