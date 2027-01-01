@@ -41,6 +41,9 @@ const FAKE_TOOL: &str = concat!(
     "  \"$tool ${1:-}\" \"${RUSTFLAGS:-}\" \"${RUSTDOCFLAGS:-}\" \"${UV_CACHE_DIR:-}\" \\\n",
     "  \"${CARGO_ENCODED_RUSTFLAGS:-}\" \"$(pwd -P)\" \\\n",
     "  >> \"$ENV_LOG\"\n",
+    // The YAML lint step pipes `git ls-files -z` into yamllint, so the fake
+    // `git` names one tracked file for it.
+    "[ \"$tool\" != git ] || printf 'tracked.yml\\0'\n",
     "case \"${FAILING_COMMAND:-}\" in\n",
     "  \"$tool\"|\"$tool ${1:-}\") exit 23 ;;\n",
     "esac\n",
@@ -49,8 +52,10 @@ const FAKE_TOOL: &str = concat!(
 /// A fake tool the sandbox can install.
 #[derive(Clone, Copy, Debug)]
 pub enum FakeTool {
+    Actionlint,
     Cargo,
     CargoNextest,
+    Git,
     MarkdownlintCli2,
     Mdtablefix,
     Nixie,
@@ -58,27 +63,34 @@ pub enum FakeTool {
     PinnedCargo,
     Uv,
     Whitaker,
+    Yamllint,
 }
 
 impl FakeTool {
     /// The executable name the manifest invokes.
     const fn executable(self) -> &'static str {
         match self {
+            Self::Actionlint => "actionlint",
             Self::Cargo => "cargo",
             Self::CargoNextest => "cargo-nextest",
+            Self::Git => "git",
             Self::MarkdownlintCli2 => "markdownlint-cli2",
             Self::Mdtablefix => "mdtablefix",
             Self::Nixie => "nixie",
             Self::PinnedCargo => "pinned-cargo",
             Self::Uv => "uv",
             Self::Whitaker => "whitaker",
+            Self::Yamllint => "yamllint",
         }
     }
 }
 
 /// Tools every gate in the manifest may call. Individual tests remove or
 /// relocate entries to exercise missing-tool and `PATH`-prepend behaviour.
-pub const DEFAULT_TOOLS: [FakeTool; 6] = [
+pub const DEFAULT_TOOLS: [FakeTool; 9] = [
+    FakeTool::Git,
+    FakeTool::Yamllint,
+    FakeTool::Actionlint,
     FakeTool::Cargo,
     FakeTool::Whitaker,
     FakeTool::Mdtablefix,
