@@ -110,6 +110,8 @@ jobs:
           # Keeps rustc-codegen-cranelift available for the lint suite's
           # toolchain, should a Cranelift opt-in return.
           cranelift: 'true'
+      - name: Install the YAML lint tools
+        uses: leynos/shared-actions/.github/actions/install-yaml-lint@62a957a438b6de45c1b7dc797b9289043b7b5daa
       - name: Lint
         run: >-
           set -o pipefail;
