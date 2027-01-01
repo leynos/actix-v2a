@@ -886,3 +886,18 @@ completed execution plans remain historical records.
 changed, and over everything when started by hand, through the shared
 `shared-actions` workflow. It is informational: a surviving mutant points at a
 test gap and blocks nothing.
+
+## YAML and workflow linting
+
+`netsuke build lint` first runs `yamllint --strict` over every tracked YAML
+file and then `actionlint`. `.yamllint.yml` extends the estate base in
+`.yamllint-estate.yml`. CI installs both tools with the shared
+`install-yaml-lint` action.
+
+## The vendored uv helper
+
+`scripts/uv_gate.py` is a byte-for-byte copy of the helper in
+[shared-actions](https://github.com/leynos/shared-actions/tree/main/uv_gate).
+It is never edited in place: the concordat `uv-gate-baseline` rule audits its
+digest, so the repository's file-length and scripting-stack conventions do not
+apply to it. The `uv` calls in the Netsukefile do not go through it yet.

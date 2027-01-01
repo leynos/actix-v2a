@@ -58,7 +58,12 @@ pub fn selected_runner(runs_on: &str, origin: Origin) -> Option<String> {
         .trim();
     let (condition, arms) = body.split_once(" && ")?;
     let (fork_arm, other_arm) = arms.split_once(" || ")?;
-    if condition.trim() != hosted_condition() {
+    // The estate-wide switch that moves every lane to the hosted pool is not
+    // part of the placement being judged.
+    let placed = condition
+        .trim()
+        .replacen("(vars.UBICLOUD_RUNNERS == 'off' || ", "(", 1);
+    if placed != hosted_condition() {
         return None;
     }
     let chosen = match origin {

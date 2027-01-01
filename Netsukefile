@@ -114,9 +114,15 @@ actions:
   # Whitaker is mandatory: the suite is a required gate, and `$WHITAKER`
   # overrides the binary. It runs after Clippy so both share the build cache.
   - name: lint
-    description: Run rustdoc, Clippy, and the Whitaker Dylint suite
+    description: Lint YAML and workflows, then run rustdoc, Clippy, and the Whitaker Dylint suite
     command:
       - "{{ path_setup }}"
+      # yamllint reads `.yamllint.yml`, which extends `.yamllint-estate.yml`, and
+      # resolves that path against the working directory.
+      - >-
+        git ls-files --cached -- '*.yml' '*.yaml' >/dev/null &&
+        git ls-files -z '*.yml' '*.yaml' | xargs -0 -r "${YAMLLINT:-yamllint}" --strict --
+      - '"${ACTIONLINT:-actionlint}"'
       - >-
         RUSTDOCFLAGS="{{ rustdoc_flags }} ${RUSTDOC_FLAGS:-}"
         RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }{{ standard_rustflags }}"
